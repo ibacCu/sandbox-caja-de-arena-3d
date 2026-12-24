@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Sandbox Caja de Arena 3D</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="glCanvas"></canvas>
+
+  <div id="topBar">
+    <div class="topRow topRowMain">
+      <button class="pillBtn" id="btnMenu" aria-label="Menú">☰<span class="btnLbl"> Menú</span></button>
+      <button class="pillBtn iconBtn" id="btnPause" aria-label="Pausa">⏸</button>
+      <button class="pillBtn" id="btnBrush" aria-label="Tamaño de punta">● M</button>
+      <button class="pillBtn iconBtn" id="btnCam" aria-label="Cambiar cámara">🎥</button>
+      <button class="pillBtn" id="btnRotate" aria-label="Rotar mundo 180 grados">🔄 180°</button>
+      <button class="pillBtn" id="btnFollow" aria-label="Seguir cámara">🎯 Seguir</button>
+    </div>
+    <div class="topRow topRowSub">
+      <div class="pillBtn amountPill" title="Cantidad de material por toque"><span id="amountLbl">💧 Cantidad</span><input id="amountRange" type="range" min="10" max="400" step="10" value="100" aria-label="Cantidad de material" /><span id="amountVal">100%</span></div>
+      <div id="statusPill" title="Toca para alternar día y noche">☀️ Día · 🧑 6</div>
+    </div>
+  </div>
+
+  <div id="hintBanner">🔄 Gira el mundo 180° · dos dedos girando = cualquier ángulo · pellizca = zoom · ✋ Mano mueve el mapa · 🌍 Todos los mundos con relieve Mapamundi · 🚩 la banderita es la capital: si cae, el pueblo se acaba · sin Rayo ni Tornado · cada humano tiene oficio · 30 creaciones por etapa · 🎯 Seguir camara · Agua Rust 🦀</div>
+  <div id="toast"></div>
+
+  <div id="dockWrap">
+    <div id="toolTray" aria-label="Herramientas"></div>
+    <div id="catBar" aria-label="Categorías"></div>
+  </div>
+
+
+  <div id="mainMenu">
+    <div class="mmCard">
+      <h1>⛰️ Sandbox<br/>Caja de Arena 3D</h1>
+      <p class="mmSub">Tu mundo de arena viva: agua, tribus y meteoritos</p>
+      <div id="mmHome" class="mmScreen">
+        <button class="mmBtn primary" id="btnPlay">▶️ Jugar</button>
+        <button class="mmBtn" id="btnGoCreate">🌍 Crear nuevo mundo</button>
+        <button class="mmBtn" id="btnGoLoad">💾 Cargar mundo</button>
+        <p class="mmFoot" id="mmLastWorld"></p>
+      </div>
+      <div id="mmCreate" class="mmScreen" style="display:none">
+        <label class="mmLbl">Nombre del mundo<input id="cwName" class="worldInput mmInput" maxlength="32" placeholder="Mi mundo" /></label>
+        <label class="mmLbl">Semilla (opcional, misma semilla = mismo terreno)<input id="cwSeed" class="worldInput mmInput" maxlength="24" placeholder="Aleatoria" /></label>
+        <div class="mmGrid">
+          <label class="mmLbl">Tipo de mundo<select id="cwType" class="worldInput mmInput">
+            <option value="valle">🏞️ Valle Vivo</option><option value="mapamundi">🌍 Mapamundi</option>
+            <option value="archipielago">🌋 Archipiélago</option><option value="cumbres">🏔️ Cumbres Nevadas</option>
+            <option value="volcan">🌋 Erupción Viva</option><option value="desierto">🏜️ Oasis Dorado</option>
+            <option value="selva">🌴 Selva y Cascadas</option></select></label>
+          <label class="mmLbl">Tamaño / relieve<select id="cwSize" class="worldInput mmInput">
+            <option value="pequeno">Pequeño y suave</option><option value="normal" selected>Normal</option><option value="enorme">Enorme y alto</option></select></label>
+          <label class="mmLbl">Hora al empezar<select id="cwTime" class="worldInput mmInput">
+            <option value="dia" selected>☀️ Día</option><option value="atardecer">🌇 Atardecer</option><option value="noche">🌙 Noche</option></select></label>
+          <label class="mmLbl">Cantidad de vida<select id="cwLife" class="worldInput mmInput">
+            <option value="poca">Poca</option><option value="normal" selected>Normal</option><option value="mucha">Mucha 🌿</option></select></label>
+          <label class="mmLbl">Aldeas / tribus<select id="cwVillages" class="worldInput mmInput">
+            <option value="0">Sin aldeas</option><option value="1" selected>1 aldea</option><option value="2">2 tribus</option><option value="3">3 tribus</option></select></label>
+          <label class="mmLbl">Modo<select id="cwMode" class="worldInput mmInput">
+            <option value="normal" selected>Normal (amistad y guerra)</option><option value="pacifico">🕊️ Pacífico</option></select></label>
+        </div>
+        <button class="mmBtn primary" id="btnCreateWorld">✨ Crear y jugar</button>
+        <button class="mmBtn" data-mmback>← Volver</button>
+      </div>
+      <div id="mmLoad" class="mmScreen" style="display:none">
+        <div id="mmWorldList" class="mmWorldList"></div>
+        <button class="mmBtn" data-mmback>← Volver</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="menuBackdrop">
+    <div id="menuCard">
+      <div class="mHeader">
+        <h2>⛰️ Sandbox Caja de Arena 3D</h2>
+        <button class="pillBtn" id="btnHome" style="height:34px">🏠 Inicio</button><button class="pillBtn" id="btnMenuClose" style="height:34px;min-width:34px">✕</button>
+      </div>
+
+      <div>
+        <div class="mSecTitle">Mundos listos</div>
+        <div class="mGrid">
+          <button class="mBtn primary" id="btnPresetValle">🏞️ Valle Vivo</button>
+          <button class="mBtn" id="btnPresetArchi">🌋 Archipiélago</button>
+          <button class="mBtn" id="btnPresetCumbres">🏔️ Cumbres</button>
+          <button class="mBtn primary" id="btnPresetVolcan">🌋 Erupción Viva</button>
+          <button class="mBtn primary" id="btnPresetDesierto">🏜️ Oasis Dorado</button>
+          <button class="mBtn primary" id="btnPresetSelva">🌴 Selva y Cascadas</button>
+          <button class="mBtn primary" id="btnPresetMapamundi">🌍 Mapamundi</button>
+          <button class="mBtn danger" id="btnClearSand">🧹 Caja Lisa</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="mSecTitle">Opciones de la caja</div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <div class="mRow">
+            <span>🧱 Borde contenedor de la caja</span>
+            <button class="mBtn primary" id="togWalls" style="height:30px;padding:0 14px">SÍ</button>
+          </div>
+          <div class="mRow">
+            <span>🗺️ Curvas de nivel AR (proyección)</span>
+            <button class="mBtn primary" id="togContours" style="height:30px;padding:0 14px">SÍ</button>
+          </div>
+          <div class="mRow">
+            <span>🌗 Ciclo automático Día / Noche</span>
+            <button class="mBtn primary" id="togDayNight" style="height:30px;padding:0 14px">SÍ</button>
+          </div>
+          <div class="mRow">
+            <span>🔊 Sonido táctil</span>
+            <button class="mBtn primary" id="togSound" style="height:30px;padding:0 14px">SÍ</button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="mSecTitle">Guardar / Cargar mundo</div>
+        <div style="display:flex;gap:8px;margin-bottom:8px">
+          <input id="saveNameInput" class="worldInput" type="text" placeholder="Nombre del mundo..." maxlength="32" />
+          <button class="mBtn primary" id="btnSaveWorld" style="padding:0 14px">💾 Guardar</button>
+        </div>
+        <div id="savedWorldsList" class="savedList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="terrain-world-v1.js"></script>
+  <script src="sim.js"></script>
+  <script src="models-v1.3.js"></script>
+  <script src="water-volumetric-v1.8.js"></script>
+  <script src="rust-water.js"></script>
+  <script src="bomb-v1.4.js"></script>
+  <script src="extras-2d-v1.4.js"></script>
+  <script src="renderer.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>
